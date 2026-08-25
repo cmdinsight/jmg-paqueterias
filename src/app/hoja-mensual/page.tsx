@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { agregarViajes, gananciaViaje, semaforoViaje, millasRecorridas, SEMAFORO_COLORS, type ViajeInput } from "@/lib/calc";
-import { fmtMoney, fmtMiles, fmtFecha, fmtMes, mesActual, mesRange, toISODateOnly } from "@/lib/format";
+import { fmtMoney, fmtMiles, fmtFecha, fmtSemana, fechaHoy, semanaRange, toISODateOnly } from "@/lib/format";
 import { FilterField, inputClass, inputStyle } from "@/components/FilterBar";
 import { SemaforoPill } from "@/components/Pill";
 import PrintButton from "@/components/PrintButton";
@@ -10,9 +10,9 @@ export const dynamic = "force-dynamic";
 export default async function HojaMensualPage({
   searchParams,
 }: {
-  searchParams: { camionId?: string; mes?: string };
+  searchParams: { camionId?: string; fecha?: string };
 }) {
-  const mes = searchParams.mes || mesActual();
+  const fecha = searchParams.fecha || fechaHoy();
   const camionId = searchParams.camionId || "";
 
   const camiones = await prisma.camion.findMany({
@@ -32,8 +32,8 @@ export default async function HojaMensualPage({
           ))}
         </select>
       </FilterField>
-      <FilterField label="Mes">
-        <input type="month" name="mes" defaultValue={mes} className={`${inputClass} font-num`} style={inputStyle} />
+      <FilterField label="Semana (elige cualquier día)">
+        <input type="date" name="fecha" defaultValue={fecha} className={`${inputClass} font-num`} style={inputStyle} />
       </FilterField>
       <button
         type="submit"
@@ -49,7 +49,7 @@ export default async function HojaMensualPage({
   if (!camionId) {
     return (
       <div>
-        <h1 className="text-2xl font-semibold mb-5 no-print">Hoja mensual</h1>
+        <h1 className="text-2xl font-semibold mb-5 no-print">Hoja semanal</h1>
         {controles}
         <p className="text-sm" style={{ color: "#6b8099" }}>
           Selecciona un camión para generar la hoja.
@@ -63,7 +63,7 @@ export default async function HojaMensualPage({
   if (!camion) {
     return (
       <div>
-        <h1 className="text-2xl font-semibold mb-5 no-print">Hoja mensual</h1>
+        <h1 className="text-2xl font-semibold mb-5 no-print">Hoja semanal</h1>
         {controles}
         <p className="text-sm" style={{ color: "#a83232" }}>
           El camión seleccionado no existe.
@@ -72,7 +72,7 @@ export default async function HojaMensualPage({
     );
   }
 
-  const { gte, lt } = mesRange(mes);
+  const { gte, lt, inicio, fin } = semanaRange(fecha);
   const viajes = await prisma.viaje.findMany({
     where: { camionId, fecha: { gte, lt } },
     include: { chofer: true },
@@ -94,7 +94,7 @@ export default async function HojaMensualPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold mb-5 no-print">Hoja mensual</h1>
+      <h1 className="text-2xl font-semibold mb-5 no-print">Hoja semanal</h1>
       {controles}
 
       <div className="rounded-card border bg-white p-6" style={{ borderColor: "#dde5ed" }}>
@@ -117,8 +117,8 @@ export default async function HojaMensualPage({
               <span className="font-num">{camion.modelo || "—"}</span>
             </div>
             <div>
-              <span style={{ color: "#6b8099" }}>Mes: </span>
-              <span className="font-num font-semibold capitalize">{fmtMes(mes)}</span>
+              <span style={{ color: "#6b8099" }}>Semana: </span>
+              <span className="font-num font-semibold capitalize">{fmtSemana(inicio, fin)}</span>
             </div>
           </div>
         </div>
@@ -155,7 +155,7 @@ export default async function HojaMensualPage({
               {viajes.length === 0 && (
                 <tr>
                   <td colSpan={11} className="px-2 py-6 text-center text-sm" style={{ color: "#8496a8" }}>
-                    Sin viajes registrados este mes.
+                    Sin viajes registrados esta semana.
                   </td>
                 </tr>
               )}

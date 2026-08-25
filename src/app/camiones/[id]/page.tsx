@@ -74,11 +74,11 @@ export default async function CamionDetailPage({
         <div className="flex flex-wrap items-end gap-3">
           <MonthParamInput paramKey="mes" defaultValue={mes} />
           <Link
-            href={`/hoja-mensual?camionId=${camion.id}&mes=${mes}`}
+            href={`/hoja-mensual?camionId=${camion.id}`}
             className="rounded-std px-4 min-h-[40px] flex items-center text-sm font-medium text-white"
             style={{ background: "#1d3a5c" }}
           >
-            Hoja mensual
+            Hoja semanal
           </Link>
         </div>
       </div>

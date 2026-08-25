@@ -76,3 +76,36 @@ export function ultimosMeses(n: number, hasta?: string): string[] {
   }
   return out;
 }
+
+export function fechaHoy(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+// Semana domingo–sábado que contiene la fecha dada ("YYYY-MM-DD").
+// gte/lt: rango [domingo, domingo siguiente) en UTC, listo para filtrar Prisma.
+export function semanaRange(fecha: string): { gte: Date; lt: Date; inicio: Date; fin: Date } {
+  const [y, m, d] = fecha.split("-").map(Number);
+  const dia = new Date(Date.UTC(y, m - 1, d));
+  const diaSemana = dia.getUTCDay(); // 0 = domingo
+  const inicio = new Date(dia);
+  inicio.setUTCDate(dia.getUTCDate() - diaSemana);
+  const fin = new Date(inicio);
+  fin.setUTCDate(inicio.getUTCDate() + 6);
+  const lt = new Date(inicio);
+  lt.setUTCDate(inicio.getUTCDate() + 7);
+  return { gte: inicio, lt, inicio, fin };
+}
+
+// Formatea un rango de semana domingo–sábado para mostrar, ej. "17 al 23 de agosto de 2026"
+// o "28 de jul. al 3 de agosto de 2026" si cruza de mes.
+export function fmtSemana(inicio: Date, fin: Date): string {
+  const mismoMes = inicio.getUTCMonth() === fin.getUTCMonth() && inicio.getUTCFullYear() === fin.getUTCFullYear();
+  const finTexto = fin.toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  if (mismoMes) {
+    const inicioDia = inicio.toLocaleDateString("es-MX", { day: "numeric", timeZone: "UTC" });
+    return `${inicioDia} al ${finTexto}`;
+  }
+  const inicioTexto = inicio.toLocaleDateString("es-MX", { day: "numeric", month: "long", timeZone: "UTC" });
+  return `${inicioTexto} al ${finTexto}`;
+}

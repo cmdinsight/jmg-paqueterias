@@ -33,7 +33,7 @@ export const NAV_ITEMS = [
   { href: "/camiones", label: "Camiones" },
   { href: "/choferes", label: "Choferes" },
   { href: "/viajes", label: "Registro de viajes" },
-  { href: "/hoja-mensual", label: "Hoja mensual" },
+  { href: "/hoja-mensual", label: "Hoja semanal" },
   { href: "/historial", label: "Historial" },
   { href: "/contabilidad", label: "Contabilidad" },
   { href: "/gastos-empresa", label: "Gastos de empresa" },
