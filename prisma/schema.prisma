@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Estado {
+  activo
+  inactivo
+}
+
+model Camion {
+  id        String   @id @default(cuid())
+  placa     String
+  modelo    String?
+  estado    Estado   @default(activo)
+  createdAt DateTime @default(now())
+
+  viajes Viaje[]
+  gastos GastoViaje[]
+
+  @@index([estado])
+}
+
+model Chofer {
+  id        String   @id @default(cuid())
+  nombre    String
+  apellido  String
+  doc       String?
+  licencia  String?
+  telefono  String?
+  estado    Estado   @default(activo)
+  createdAt DateTime @default(now())
+
+  viajes Viaje[]
+
+  @@index([estado])
+}
+
+model Viaje {
+  id         String   @id @default(cuid())
+  carga      String
+  fecha      DateTime @db.Date
+  camionId   String
+  choferId   String
+  mIni       Float
+  mFin       Float
+  diesel     Float    @default(0)
+  ingreso    Float    @default(0)
+  pagoChofer Float    @default(0)
+  obs        String?
+  createdAt  DateTime @default(now())
+
+  camion Camion       @relation(fields: [camionId], references: [id], onDelete: Restrict)
+  chofer Chofer       @relation(fields: [choferId], references: [id], onDelete: Restrict)
+  gastos GastoViaje[]
+
+  @@index([camionId])
+  @@index([choferId])
+  @@index([fecha])
+}
+
+model GastoViaje {
+  id        String   @id @default(cuid())
+  fecha     DateTime @db.Date
+  tipo      String
+  desc      String?
+  monto     Float
+  camionId  String?
+  viajeId   String?
+  createdAt DateTime @default(now())
+
+  camion Camion? @relation(fields: [camionId], references: [id], onDelete: SetNull)
+  viaje  Viaje?  @relation(fields: [viajeId], references: [id], onDelete: SetNull)
+
+  @@index([fecha])
+  @@index([tipo])
+}
+
+model GastoFijo {
+  id         String   @id @default(cuid())
+  mes        String // YYYY-MM
+  tipo       String
+  desc       String?
+  monto      Float
+  recurrente Boolean  @default(false)
+  hasta      String? // YYYY-MM, corta la recurrencia; null = sin límite
+  createdAt  DateTime @default(now())
+
+  @@index([mes])
+  @@index([tipo])
+}
